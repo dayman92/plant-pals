@@ -13,7 +13,8 @@
   const WATER_TYPES = ['Rainwater', 'Rainwater (bonus)', 'Tap', 'Tap (tepid)', 'Tap (room temp)', 'Filtered'];
   // Soft warm backdrops behind each plant character.
   const AVATAR_TINTS = ['#FFE7A8', '#FFD9B0', '#FFE3C4', '#FCEBB6', '#FFDDB8', '#FFE9C9'];
-  const DROP_ICON = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 2.5C9 7 5.5 10.6 5.5 14.6a6.5 6.5 0 0 0 13 0C18.5 10.6 15 7 12 2.5Z" fill="#fff"/><path d="M9 14.5a3 3 0 0 0 2.6 3" stroke="#3BA7E5" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>';
+  // Drawn so the drop's visual weight (the round bulb) sits at the middle of the button.
+  const DROP_ICON = '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 1.6C9 6 5.6 9.3 5.6 12.9a6.4 6.4 0 0 0 12.8 0C18.4 9.3 15 6 12 1.6Z" fill="#fff"/><path d="M9.1 13a3 3 0 0 0 2.6 3" stroke="#3BA7E5" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>';
 
   // ---------- helpers ----------
   function esc(s) {
@@ -65,6 +66,17 @@
         + `<path d="M12 7.6a4.4 4.4 0 0 0 0 8.8z" fill="${sun}"/>`;
     }
     return `<svg class="sun-icon" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">${body}</svg>`;
+  }
+  /** 1–3 water drops in a row (filled = how much water; the rest are outlines). */
+  function dropsIcon(level, size = 14) {
+    const n = Catalog.amountInfo(level).drops;
+    const drop = (x, on) => `<path d="M${x} 1.2C${x - 1.6} 3.7 ${x - 4.4} 6 ${x - 4.4} 8.6a4.4 4.4 0 0 0 8.8 0C${x + 4.4} 6 ${x + 1.6} 3.7 ${x} 1.2Z" `
+      + (on ? 'fill="#3BA7E5"/>' : 'fill="none" stroke="#3BA7E5" stroke-width="1.3" opacity=".5"/>');
+    return `<svg class="drops-icon" viewBox="0 0 34 14" width="${Math.round(size * 34 / 14)}" height="${size}" aria-hidden="true">${[5.5, 17, 28.5].map((x, i) => drop(x, i < n)).join('')}</svg>`;
+  }
+  function amountPill(p) {
+    const a = Catalog.amountInfo(p.amount);
+    return `<span class="pill pill-amount" title="${esc(a.how)}">${dropsIcon(a.key)}<span class="sr-only">${esc(a.name)} water</span></span>`;
   }
   function lightPill(p) {
     const l = Catalog.lightInfo(p.light);
@@ -385,7 +397,7 @@
       groupByRoom(stop.items).forEach(([room, items]) => {
         lines.push(`${room}:`);
         items.forEach(({ plant: p, tight }) => {
-          const bits = [p.placement, Catalog.method(p.waterMethod).name.toLowerCase(),
+          const bits = [p.placement, Catalog.method(p.waterMethod).name.toLowerCase(), Catalog.amountInfo(p.amount).plan,
             Store.showWaterType() && p.waterType && (/rain/i.test(p.waterType) ? `${p.waterType} 🌧️` : p.waterType)].filter(Boolean).join(' · ');
           lines.push(`• ${p.name}${bits ? ` (${bits})` : ''}${tight ? ' — give it a thorough soak' : ''}`);
           const tip = firstSentence(p.notes);
@@ -561,6 +573,13 @@
         <p><strong>Tap water</strong> is fine for most tough plants — succulents, cacti, pothos, monstera, ZZ plants. In hard-water areas (much of southern and eastern England) lime builds up as a white crust on soil and pots; flush with a good top watering now and then, or switch sensitive plants to rainwater. Letting tap water stand overnight brings it to room temperature and lets some chlorine escape.</p>
         <p><strong>Also good:</strong> filtered jug water, or boiled and cooled water. Use distilled water for carnivorous plants if you have no rain. <strong>Avoid softened water</strong> from a water softener — the salt in it harms plants.</p>
         <p><strong>Temperature:</strong> always use room-temperature (“tepid”) water — cold water can shock tropical roots and mark leaves.</p>`)}
+      ${sec('amount', '💧 How much water?', `
+        <p>The drops show how big a drink each plant likes once it’s due:</p>
+        <ul class="light-list">
+          ${Catalog.amounts.map((a) => `<li>${dropsIcon(a.key, 16)}<span><strong>${esc(a.name)}:</strong> ${esc(a.how)}</span></li>`).join('')}
+        </ul>
+        <p>A big pot holds more compost than a small one, so it needs more water whatever the plant. Use the drops as a guide to how wet to leave the compost, not as an exact measure.</p>
+        <p><strong>Whatever the amount,</strong> never leave a pot standing in water: tip out the saucer after 15 minutes.</p>`)}
       ${sec('light', '☀️ How much light?', `
         <p>Light decides how fast a plant drinks: a plant in a sunny window dries out much faster than the same plant in a dark corner. Each plant shows one of three suns:</p>
         <ul class="light-list">
@@ -599,7 +618,7 @@
           <span class="row-text">
             <span class="plant-name">${esc(p.name)}</span>
             <span class="row-sub">${esc(roomLabel(p))}${p.placement ? ` · ${esc(p.placement)}` : ''}</span>
-            <span class="pills">${statusPill(p)}${methodPill(p)}${lightPill(p)}${waterPill(p)}</span>
+            <span class="pills">${statusPill(p)}${methodPill(p)}${amountPill(p)}${lightPill(p)}${waterPill(p)}</span>
             ${s.hint && s.kind === 'due' ? `<span class="row-hint">${esc(s.hint)}</span>` : ''}
           </span>
         </button>
@@ -669,6 +688,7 @@
               ${statusPill(p)}
               ${freq ? `<span class="pill pill-freq" title="${esc(W.seasonInfo().name)} schedule">${W.seasonInfo().emoji} ${esc(freq)}</span>` : ''}
               ${methodPill(p)}
+              ${amountPill(p)}
               ${lightPill(p)}
               ${waterPill(p)}
             </span>
@@ -813,11 +833,16 @@
     $('#sheet').hidden = false;
     $('#sheet-backdrop').hidden = false;
     $('#sheet').scrollTop = 0;
+    $('#sheet').style.transform = '';
     requestAnimationFrame(() => { $('#sheet').classList.add('is-open'); $('#sheet-backdrop').classList.add('is-open'); });
     if (onReady) onReady($('#sheet-body'));
   }
   function closeSheet() {
-    $('#sheet').classList.remove('is-open');
+    const sheet = $('#sheet');
+    sheet.style.transition = '';
+    sheet.style.transform = '';
+    $('#sheet-backdrop').style.opacity = '';
+    sheet.classList.remove('is-open');
     $('#sheet-backdrop').classList.remove('is-open');
     setTimeout(() => { $('#sheet').hidden = true; $('#sheet-backdrop').hidden = true; $('#sheet-body').innerHTML = ''; }, 220);
   }
@@ -881,7 +906,7 @@
           openPlantForm(null, { name: typed ? typed.charAt(0).toUpperCase() + typed.slice(1) : '', species: Catalog.guess(typed) });
         } else {
           const c = Catalog.get(b.dataset.pick);
-          openPlantForm(null, { name: c.name, detail: c.latin, species: c.key, waterType: c.waterType, waterMethod: Catalog.defaultMethod(c.key), light: Catalog.defaultLight(c.key), notes: c.note });
+          openPlantForm(null, { name: c.name, detail: c.latin, species: c.key, waterType: c.waterType, waterMethod: Catalog.defaultMethod(c.key), light: Catalog.defaultLight(c.key), amount: Catalog.defaultAmount(c.key), notes: c.note });
         }
       });
     });
@@ -962,6 +987,16 @@
             <label>Next due<input name="nextDue" type="date" value="${esc(p.nextDue || '')}"></label>
           </div>
           <div class="label-row">
+            <span class="label-text" id="amount-label">How much water</span>
+            <button type="button" class="help-inline" data-guide="amount" aria-label="How much water: open the watering guide">?</button>
+          </div>
+          <input type="hidden" name="amount" value="${esc(Catalog.amountInfo(p.amount).key)}">
+          <div class="segmented amount-choice" role="radiogroup" aria-labelledby="amount-label">
+            ${Catalog.amounts.map((a) => { const on = Catalog.amountInfo(p.amount).key === a.key;
+              return `<button type="button" role="radio" data-amount="${a.key}" aria-checked="${on}" class="${on ? 'is-active' : ''}">${dropsIcon(a.key, 14)}<span>${esc(a.short)}</span></button>`; }).join('')}
+          </div>
+          <p class="method-hint" id="amount-hint">${esc(Catalog.amountInfo(p.amount).how)}</p>
+          <div class="label-row">
             <label for="water-method">How to water</label>
             <button type="button" class="help-inline" id="method-help" data-guide="${esc(p.waterMethod || 'top')}" aria-label="How to water: open the watering guide">?</button>
           </div>
@@ -1007,6 +1042,7 @@
           form.waterMethod.value = Catalog.defaultMethod(species);
           form.waterMethod.dispatchEvent(new Event('change'));
           setLight(Catalog.defaultLight(species));
+          setAmount(Catalog.defaultAmount(species));
           recalcDue();
         }
       });
@@ -1019,9 +1055,20 @@
         });
         $('#light-hint', body).textContent = Catalog.lightInfo(key).how;
       }
+      function setAmount(key) {
+        form.amount.value = key;
+        body.querySelectorAll('[data-amount]').forEach((b) => {
+          const on = b.dataset.amount === key;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-checked', String(on));
+        });
+        $('#amount-hint', body).textContent = Catalog.amountInfo(key).how;
+      }
       body.addEventListener('click', (e) => {
         const b = e.target.closest('[data-light]');
         if (b) setLight(b.dataset.light);
+        const a = e.target.closest('[data-amount]');
+        if (a) setAmount(a.dataset.amount);
       });
       form.waterMethod.addEventListener('change', () => {
         $('#method-hint', body).textContent = Catalog.method(form.waterMethod.value).how;
@@ -1073,6 +1120,7 @@
           waterType: form.waterType.value.trim(),
           waterMethod: form.waterMethod.value,
           light: form.light.value,
+          amount: form.amount.value,
           notes: form.notes.value.trim(),
           lastWatered,
           nextDue: form.nextDue.value || (lastWatered ? W.addDays(lastWatered, schedule[W.season()].min) : W.today()),
@@ -1244,6 +1292,46 @@
   });
 
   $('#sheet-backdrop').addEventListener('click', closeSheet);
+  $('#sheet-close').addEventListener('click', closeSheet);
+
+  // Swipe the sheet down to close it. Only starts when the sheet is scrolled to the top,
+  // so dragging down inside a long form still scrolls it normally.
+  (function swipeToClose() {
+    const sheet = $('#sheet'), backdrop = $('#sheet-backdrop');
+    let startY = null, startT = 0, dy = 0, dragging = false;
+    sheet.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1 || sheet.scrollTop > 0) { startY = null; return; }
+      startY = e.touches[0].clientY; startT = Date.now(); dy = 0; dragging = false;
+    }, { passive: true });
+    sheet.addEventListener('touchmove', (e) => {
+      if (startY === null) return;
+      dy = e.touches[0].clientY - startY;
+      if (!dragging) {
+        if (dy < -4 || sheet.scrollTop > 0) { startY = null; return; } // scrolling up: leave it alone
+        if (dy < 8) return;
+        dragging = true;
+        sheet.style.transition = 'none';
+        if (document.activeElement && sheet.contains(document.activeElement)) document.activeElement.blur();
+      }
+      e.preventDefault();
+      const y = Math.max(0, dy - 8);
+      sheet.style.transform = `translateY(${y}px)`;
+      backdrop.style.opacity = String(Math.max(0.2, 1 - y / (sheet.offsetHeight || 600)));
+    }, { passive: false });
+    const end = () => {
+      if (startY === null) return;
+      startY = null;
+      if (!dragging) return;
+      dragging = false;
+      const fast = dy > 60 && Date.now() - startT < 250;
+      if (dy > Math.min(140, sheet.offsetHeight * 0.3) || fast) { closeSheet(); return; }
+      sheet.style.transition = '';
+      sheet.style.transform = '';
+      backdrop.style.opacity = '';
+    };
+    sheet.addEventListener('touchend', end);
+    sheet.addEventListener('touchcancel', end);
+  })();
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     if (!$('#guide').hidden) closeGuide();

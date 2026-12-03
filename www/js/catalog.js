@@ -218,6 +218,29 @@
   FULL_SUN.forEach((k) => { LIGHT_BY_SPECIES[k] = 'full'; });
   SHADE.forEach((k) => { LIGHT_BY_SPECIES[k] = 'shade'; });
 
+  // How big a drink each species wants when it's due (shown as 1, 2 or 3 drops). Anything not listed is 'medium'.
+  const AMOUNTS = [
+    { key: 'little', drops: 1, name: 'A little', short: 'A little', plan: 'a small drink',
+      how: 'Just moisten the compost. It stores water in its leaves, stems or roots, and rots if kept wet.' },
+    { key: 'medium', drops: 2, name: 'Medium', short: 'Medium', plan: 'a normal drink',
+      how: 'Water until the compost is evenly damp and a little runs out of the drainage holes.' },
+    { key: 'lots', drops: 3, name: 'Lots', short: 'Lots', plan: 'a big drink',
+      how: 'Soak the compost thoroughly. A thirsty plant that sulks if it dries out.' },
+  ];
+  const LITTLE = ['snake-plant', 'zz-plant', 'ponytail-palm', 'sago-palm', 'string-of-pearls', 'string-of-dolphins',
+    'string-of-bananas', 'string-of-hearts', 'hoya', 'kalanchoe', 'dragon-tree', 'olive-tree', 'yucca', 'peperomia',
+    'watermelon-peperomia', 'clivia', 'geranium', 'bromeliad', 'propagation-tray'];
+  const LOTS = ['boston-fern', 'maidenhair-fern', 'peace-lily', 'fittonia', 'polka-dot-plant', 'creeping-fig', 'banana-plant',
+    'hibiscus', 'gardenia', 'basil', 'parsley', 'chives', 'coriander', 'strawberry', 'sundew', 'pitcher-plant',
+    'venus-flytrap', 'sensitive-plant'];
+  const JUNGLE_CACTI = ['christmas-cactus', 'fishbone-cactus', 'rhipsalis'];
+  const AMOUNT_BY_SPECIES = {};
+  CATALOG.forEach((c) => {
+    if (c.group === 'succulents' || (c.group === 'cacti' && !JUNGLE_CACTI.includes(c.key))) AMOUNT_BY_SPECIES[c.key] = 'little';
+  });
+  LITTLE.forEach((k) => { AMOUNT_BY_SPECIES[k] = 'little'; });
+  LOTS.forEach((k) => { AMOUNT_BY_SPECIES[k] = 'lots'; });
+
   const PROFILES = {
     standard: { spring: 0.75, summer: 0.55, autumn: 0.85, winter: 1 },
     herb: { spring: 0.7, summer: 0.5, autumn: 0.8, winter: 1 },
@@ -272,6 +295,11 @@
     lightInfo(key) { return LIGHTS.find((l) => l.key === key) || LIGHTS[1]; },
     /** How much light a species wants (unknown / custom plants: half sun). */
     defaultLight(speciesKey) { return LIGHT_BY_SPECIES[speciesKey] || 'half'; },
+    amounts: AMOUNTS,
+    /** How much water: 'little' | 'medium' | 'lots' (falls back to medium). */
+    amountInfo(key) { return AMOUNTS.find((a) => a.key === key) || AMOUNTS[1]; },
+    /** How big a drink a species wants (unknown / custom plants: medium). */
+    defaultAmount(speciesKey) { return AMOUNT_BY_SPECIES[speciesKey] || 'medium'; },
     /** Best-guess species key for a plant, checking the name first, then name + detail. */
     guess(name, detail = '') {
       for (const text of [name, `${name} ${detail}`]) {

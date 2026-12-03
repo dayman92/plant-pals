@@ -227,10 +227,13 @@ button { cursor: pointer; }
 .row-hint { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); font-style: italic; }
 .row-actions { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .water-btn {
-  width: 52px; height: 52px; border-radius: 50%; border: none; font-size: 1.5rem;
-  background: var(--water); box-shadow: 0 4px 0 var(--water-dark);
+  width: 52px; height: 52px; flex: none; border-radius: 50%; border: none; padding: 0;
+  display: grid; place-items: center;
+  /* shading sits inside the circle so the outline stays perfectly round */
+  background: var(--water); box-shadow: inset 0 -4px 0 var(--water-dark);
 }
-.water-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--water-dark); }
+.water-btn svg { display: block; }
+.water-btn:active { transform: translateY(2px); box-shadow: inset 0 -1px 0 var(--water-dark); }
 .snooze-btn { background: none; border: none; font-size: 0.72rem; font-weight: 800; color: var(--text-muted); padding: 2px; }
 .tick {
   width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex: none;
@@ -345,8 +348,15 @@ button { cursor: pointer; }
   transform: translateY(100%); transition: transform 0.22s ease-out;
 }
 .sheet.is-open { transform: translateY(0); }
+.sheet { overscroll-behavior: contain; }
+.sheet-head { position: sticky; top: -8px; z-index: 2; margin: -8px -16px 0; padding: 8px 16px 0; background: var(--bg); }
 .sheet-handle { width: 44px; height: 5px; border-radius: 3px; background: var(--border); margin: 4px auto 10px; }
-.sheet h2 { margin: 0 0 12px; font-weight: 900; font-size: 1.35rem; }
+.sheet h2 { margin: 0 0 12px; padding-right: 44px; font-weight: 900; font-size: 1.35rem; }
+.sheet-close {
+  position: absolute; top: 22px; right: 12px; width: 36px; height: 36px; border-radius: 50%; padding: 0;
+  display: grid; place-items: center; border: 2px solid var(--border); background: var(--surface); color: var(--text-muted);
+}
+.sheet-close:active { transform: scale(0.92); }
 
 /* ---------- forms ---------- */
 .form { display: grid; gap: 12px; }
@@ -463,7 +473,7 @@ button { cursor: pointer; }
 /* ---------- print (sitter's plan → paper / PDF) ---------- */
 @media print {
   body { background: #fff; color: #000; }
-  .app, .guide, .sheet-backdrop, .toast, .sheet-handle, .sheet-actions, .sheet .sheet-intro + .row { display: none !important; }
+  .app, .guide, .sheet-backdrop, .toast, .sheet-handle, .sheet-close, .sheet-actions, .sheet .sheet-intro + .row { display: none !important; }
   .sheet { position: static; transform: none !important; max-height: none; overflow: visible; box-shadow: none; padding: 0; background: #fff; }
   .plan-stop { break-inside: avoid; }
 }
@@ -501,6 +511,14 @@ button { cursor: pointer; }
 .pill-light { background: #FFF3CC; color: #7A5300; gap: 4px; }
 :root[data-theme="dark"] .pill-light { background: #3A2E10; color: #F5D47A; }
 .pill .sun-icon { flex: none; vertical-align: -3px; }
+.pill-amount { background: #E3F2FC; display: inline-flex; align-items: center; }
+:root[data-theme="dark"] .pill-amount { background: #16324A; }
+.pill .drops-icon { display: block; }
+.amount-choice { margin-bottom: 6px; }
+.amount-choice button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding-top: 10px; padding-bottom: 8px; }
+.amount-choice .drops-icon { background: #EAF6FD; border-radius: 999px; padding: 3px 6px; box-sizing: content-box; }
+.light-list .drops-icon { flex: none; margin-top: 4px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .light-choice { margin-bottom: 6px; }
 .light-choice button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding-top: 8px; padding-bottom: 8px; }
 .light-choice .sun-icon { background: #FFF8E6; border-radius: 50%; padding: 3px; box-sizing: content-box; }

@@ -56,6 +56,9 @@ Each plant has a **watering method**, shown as a pill on plant cards, in the Tod
 
 The plant form shows a one-line "how to" for the chosen method. The **watering guide** opens from the **?** in the top bar, the **?** next to "How to water" and "Water type" in the plant form, Settings → Watering guide, or the sitter's plan. It covers checking before watering, each method (with drawings for top, bottom and soak), rain vs tap water (and why to avoid softened water), and signs of over- or under-watering. It opens as its own layer on top of whatever is open, so it never loses unsaved form edits. The shared sitter's plan also ends with a short "How to water" section for the methods it uses.
 
+### How much water
+Next to the light level, each plant shows one, two or three water drops for how big a drink it wants when it's due: **a little** (succulents, desert cacti and other water-storers: just moisten the compost), **medium** (most plants: water until a little runs out of the drainage holes) or **lots** (thirsty plants such as ferns, peace lilies and herbs: soak it thoroughly). Catalogue species come with a default (`Catalog.defaultAmount`), and plants you add yourself start at medium. You can change it in the plant form. The sitter's plan says "a small / normal / big drink" for each plant, and the watering guide has a "How much water?" section.
+
 ### Light
 Each plant shows a small sun drawing for how much light it wants: **full sun** (filled sun: a sunny windowsill), **half sun** (half-filled: bright, out of harsh midday sun) or **shade** (sun behind a cloud: copes with a darker spot). Catalogue species come with a default (`Catalog.defaultLight`), and plants you add yourself start at half sun. You can change it with the three-way picker in the plant form. The watering guide has a "How much light?" section.
 

@@ -36,6 +36,7 @@ Everything needed to publish Plant Pals on Google Play: listing text, images, an
 >
 > 🌞 CARE THAT FITS EACH PLANT
 > • How to water: from the top, from below, soak and drain, or into the cup
+> • How much water at a glance: one, two or three drops
 > • Light needs at a glance: full sun, half sun or shade
 > • Rain or tap water (you can hide this if you only use tap)
 > • An illustrated watering guide: bottom-watering, rain versus tap water, light, and spotting over- and under-watering

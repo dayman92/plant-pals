@@ -56,8 +56,13 @@
   <!-- Bottom sheet used for every add/edit form -->
   <div id="sheet-backdrop" class="sheet-backdrop" hidden></div>
   <section id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
-    <div class="sheet-handle"></div>
-    <h2 id="sheet-title"></h2>
+    <div class="sheet-head">
+      <div class="sheet-handle"></div>
+      <h2 id="sheet-title"></h2>
+      <button type="button" class="sheet-close" id="sheet-close" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+      </button>
+    </div>
     <div id="sheet-body"></div>
   </section>
 

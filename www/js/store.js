@@ -21,6 +21,7 @@
     if (!p.schedule) p.schedule = Catalog.schedule(p.species, p.minDays, p.maxDays); // old single range = winter
     if (!p.waterMethod) p.waterMethod = Catalog.defaultMethod(p.species);
     if (!p.light) p.light = Catalog.defaultLight(p.species);
+    if (!p.amount) p.amount = Catalog.defaultAmount(p.species);
     delete p.minDays; delete p.maxDays; delete p.frequencyLabel;
     if (!Array.isArray(p.history)) p.history = [];
     if (p.lastWatered === undefined) p.lastWatered = null;

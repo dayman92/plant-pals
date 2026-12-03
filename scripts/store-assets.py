@@ -56,7 +56,7 @@ NATIVE_MOCK = """<script>
 window.Capacitor = { isNativePlatform: () => true, Plugins: {
   LocalNotifications: { checkPermissions: async () => ({ display: 'granted' }), requestPermissions: async () => ({ display: 'granted' }),
     getPending: async () => ({ notifications: [] }), cancel: async () => {}, schedule: async () => {}, createChannel: async () => {} },
-  App: { addListener: () => {}, exitApp: () => {}, getInfo: async () => ({ version: '1.1.0' }) } } };
+  App: { addListener: () => {}, exitApp: () => {}, getInfo: async () => ({ version: '1.3.0' }) } } };
 </script>"""
 
 SCREENS = [
